@@ -1,0 +1,52 @@
+{
+  "schema_version": "1.0",
+  "mode": "DEMO_SEED_SYNTHETIC",
+  "checked_at": "2026-12-05T09:05:00+09:00",
+  "overall": "GREEN",
+  "summary": {
+    "green_count": 6,
+    "yellow_count": 0,
+    "red_count": 0,
+    "pii_findings": 0,
+    "self_tests_passed": 4,
+    "self_tests_total": 4
+  },
+  "checks": [
+    {
+      "id": "C1",
+      "name": "Task Ledger & Artifact Integrity",
+      "status": "GREEN",
+      "detail": "4 synthetic demo tasks verified"
+    },
+    {
+      "id": "C2",
+      "name": "Lifecycle Hooks (PreInvocation / PreToolUse / Stop)",
+      "status": "GREEN",
+      "detail": "All 3 hook gates executable and deduplicated"
+    },
+    {
+      "id": "C3",
+      "name": "SSOT Rules Ledger & Projection Sync",
+      "status": "GREEN",
+      "detail": "4 domain projections in sync with master ledger"
+    },
+    {
+      "id": "C4",
+      "name": "Atomic State I/O Concurrency Gate",
+      "status": "GREEN",
+      "detail": "8 threads + 4 processes = 300/300 atomic increments verified"
+    },
+    {
+      "id": "C5",
+      "name": "Read-Only Workspace Boundary Guard",
+      "status": "GREEN",
+      "detail": "0 unintended mutations or lock files detected"
+    },
+    {
+      "id": "C6",
+      "name": "Public Export Fail-Closed PII Scanner",
+      "status": "GREEN",
+      "detail": "0 PII/secret findings across allowlisted bundle"
+    }
+  ]
+}

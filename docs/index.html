@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Agent Harness Kit | Interactive MCP Decision Hub Demo</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg-primary: #ffffff;
+      --bg-secondary: #f8fafc;
+      --bg-tertiary: #f1f5f9;
+      --bg-info: #e0f2fe;
+      --bg-success: #dcfce7;
+      --bg-warning: #fef3c7;
+      --bg-danger: #fee2e2;
+
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-tertiary: #64748b;
+      --text-info: #0369a1;
+      --text-success: #15803d;
+      --text-warning: #b45309;
+      --text-danger: #b91c1c;
+
+      --border-primary: #cbd5e1;
+      --border-secondary: #e2e8f0;
+      --ring-primary: #0284c7;
+
+      --accent-primary: #0284c7;
+      --accent-primary-hover: #0369a1;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 12px;
+      --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-code: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg-primary: #0f172a;
+      --bg-secondary: #111827;
+      --bg-tertiary: #1e293b;
+      --bg-info: rgba(14, 165, 233, 0.16);
+      --bg-success: rgba(16, 185, 129, 0.16);
+      --bg-warning: rgba(245, 158, 11, 0.16);
+      --bg-danger: rgba(239, 68, 68, 0.16);
+
+      --text-primary: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-tertiary: #94a3b8;
+      --text-info: #38bdf8;
+      --text-success: #34d399;
+      --text-warning: #fbbf24;
+      --text-danger: #fca5a5;
+
+      --border-primary: #334155;
+      --border-secondary: #1e293b;
+      --ring-primary: #38bdf8;
+
+      --accent-primary: #0ea5e9;
+      --accent-primary-hover: #38bdf8;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --bg-primary: #0f172a;
+        --bg-secondary: #111827;
+        --bg-tertiary: #1e293b;
+        --bg-info: rgba(14, 165, 233, 0.16);
+        --bg-success: rgba(16, 185, 129, 0.16);
+        --bg-warning: rgba(245, 158, 11, 0.16);
+        --bg-danger: rgba(239, 68, 68, 0.16);
+
+        --text-primary: #f1f5f9;
+        --text-secondary: #cbd5e1;
+        --text-tertiary: #94a3b8;
+        --text-info: #38bdf8;
+        --text-success: #34d399;
+        --text-warning: #fbbf24;
+        --text-danger: #fca5a5;
+
+        --border-primary: #334155;
+        --border-secondary: #1e293b;
+        --ring-primary: #38bdf8;
+
+        --accent-primary: #0ea5e9;
+        --accent-primary-hover: #38bdf8;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px 16px 40px;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: var(--font-family);
+      font-size: 13.5px;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    :where(button, input, summary, a):focus-visible {
+      outline: 2px solid var(--ring-primary);
+      outline-offset: 2px;
+    }
+
+    .page-wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .hero-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-primary);
+      border-radius: var(--radius-lg);
+    }
+
+    .hero-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .hero-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .hero-sub {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    .hero-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .link-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border-primary);
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .link-pill:hover {
+      border-color: var(--ring-primary);
+      color: var(--text-info);
+    }
+
+    .metrics-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+    }
+
+    .metric-card {
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-primary);
+      background: var(--bg-secondary);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .metric-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-tertiary);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .metric-value {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-primary);
+      font-family: var(--font-code);
+    }
+
+    .metric-note {
+      font-size: 11.5px;
+      color: var(--text-success);
+      font-weight: 600;
+    }
+
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 880px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-primary);
+      border-radius: var(--radius-lg);
+    }
+
+    .hub-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      background: var(--bg-primary);
+      border: 1px solid var(--border-primary);
+      border-radius: var(--radius-md);
+    }
+
+    .header-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hub-title {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      min-height: 26px;
+      border-radius: 999px;
+      border: 1px solid var(--border-primary);
+      background: var(--bg-info);
+      color: var(--text-info);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .pill-badge[aria-pressed="true"] {
+      border-color: var(--ring-primary);
+      box-shadow: inset 0 0 0 1px var(--ring-primary);
+    }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .filter-btn {
+      padding: 4px 10px;
+      min-height: 26px;
+      border-radius: 999px;
+      border: 1px solid var(--border-primary);
+      background: var(--bg-primary);
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .filter-btn[aria-pressed="true"] {
+      background: var(--bg-info);
+      color: var(--text-info);
+      border-color: var(--ring-primary);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 30px;
+      padding: 5px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-primary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+    }
+
+    .btn:hover:not(:disabled) {
+      filter: brightness(0.96);
+    }
+
+    .btn-primary {
+      background: var(--accent-primary);
+      border-color: var(--accent-primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-primary-hover);
+      border-color: var(--accent-primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--bg-tertiary);
+      color: var(--text-secondary);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: var(--border-primary);
+      color: var(--text-info);
+    }
+
+    .btn-compact {
+      min-height: 26px;
+      padding: 3px 9px;
+      font-size: 11.5px;
+    }
+
+    .status-live {
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-primary);
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .status-live[data-tone="success"] {
+      background: var(--bg-success);
+      color: var(--text-success);
+      border-color: var(--text-success);
+    }
+
+    .status-live[data-tone="info"] {
+      background: var(--bg-info);
+      color: var(--text-info);
+      border-color: var(--ring-primary);
+    }
+
+    .status-live[data-tone="error"] {
+      background: var(--bg-danger);
+      color: var(--text-danger);
+      border-color: var(--text-danger);
+    }
+
+    .decision-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .decision-card {
+      background: var(--bg-primary);
+      border: 1px solid var(--border-primary);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .decision-card[open] {
+      border-color: var(--ring-primary);
+    }
+
+    .card-summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 9px 11px;
+      cursor: pointer;
+      user-select: none;
+      font-weight: 600;
+    }
+
+    .card-summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .card-summary:hover {
+      background: var(--bg-tertiary);
+    }
+
+    .card-chevron {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+      color: var(--text-tertiary);
+      transform: rotate(-90deg);
+      transition: transform 0.16s ease;
+    }
+
+    details[open] > .card-summary .card-chevron {
+      transform: rotate(0deg);
+    }
+
+    .id-badge {
+      font-family: var(--font-code);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-tertiary);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-secondary);
+    }
+
+    .domain-badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-info);
+      color: var(--text-info);
+      text-transform: uppercase;
+    }
+
+    .card-title-text {
+      flex: 1 1 180px;
+      min-width: 0;
+      font-size: 13px;
+      color: var(--text-primary);
+    }
+
+    .card-body {
+      padding: 10px 12px 12px;
+      border-top: 1px solid var(--border-secondary);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card-summary-text {
+      margin: 0;
+      color: var(--text-secondary);
+      font-size: 12.5px;
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      color: var(--text-tertiary);
+    }
+
+    .mono-chip {
+      font-family: var(--font-code);
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-tertiary);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-secondary);
+    }
+
+    .options-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .option-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      min-height: 30px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-primary);
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .option-btn[aria-pressed="true"] {
+      background: var(--bg-info);
+      color: var(--text-info);
+      border-color: var(--ring-primary);
+      font-weight: 700;
+    }
+
+    .option-key {
+      font-family: var(--font-code);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--bg-tertiary);
+      color: var(--text-secondary);
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .answer-input {
+      width: 100%;
+      min-height: 34px;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-primary);
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 13px;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .empty-state {
+      padding: 14px 12px;
+      border-radius: var(--radius-md);
+      border: 1px dashed var(--border-primary);
+      background: var(--bg-primary);
+      color: var(--text-secondary);
+      text-align: center;
+      font-size: 12.5px;
+    }
+
+    .archive-strip {
+      background: var(--bg-primary);
+      border: 1px solid var(--border-primary);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .archive-body {
+      padding: 8px 10px 10px;
+      border-top: 1px solid var(--border-secondary);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .archive-item {
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-secondary);
+      background: var(--bg-secondary);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .archive-item-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+      font-size: 12.5px;
+    }
+
+    .status-pill {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+
+    .status-pill.auto {
+      background: var(--bg-info);
+      color: var(--text-info);
+    }
+
+    .status-pill.manual {
+      background: var(--bg-success);
+      color: var(--text-success);
+    }
+
+    .status-pill.dismissed {
+      background: var(--bg-warning);
+      color: var(--text-warning);
+    }
+
+    .archive-detail {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    .trace-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .trace-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .trace-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 540px;
+      overflow-y: auto;
+    }
+
+    .trace-entry {
+      background: var(--bg-primary);
+      border: 1px solid var(--border-primary);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .trace-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--text-tertiary);
+      font-family: var(--font-code);
+    }
+
+    .trace-pre {
+      margin: 0;
+      padding: 8px;
+      border-radius: 4px;
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+      font-family: var(--font-code);
+      font-size: 11px;
+      line-height: 1.4;
+      overflow-x: auto;
+      white-space: pre-wrap;
+    }
+
+    .footer-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--text-tertiary);
+      padding-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrap">
+    <section class="hero-bar">
+      <div class="hero-title-group">
+        <h1 class="hero-title">Agent Harness Kit: Interactive MCP Decision Hub</h1>
+        <p class="hero-sub">Static browser simulation of <code>mcp-decision-app</code> + <code>mock_decision_hub.py</code> using 100% synthetic demo seed state.</p>
+      </div>
+      <div class="hero-links">
+        <a class="link-pill" href="https://github.com/ironchan-dev/agent-harness-kit" target="_blank" rel="noopener">GitHub Repo</a>
+        <a class="link-pill" href="https://github.com/ironchan-dev/agent-harness-kit/blob/main/docs/ARCHITECTURE.md" target="_blank" rel="noopener">Architecture</a>
+        <a class="link-pill" href="https://github.com/ironchan-dev/agent-harness-kit/blob/main/docs/DEMO_PLAN.md" target="_blank" rel="noopener">Demo Plan</a>
+        <button type="button" id="theme-toggle-btn" class="btn btn-compact">Toggle Theme</button>
+      </div>
+    </section>
+
+    <section class="metrics-strip" aria-label="Harness Verification Snapshot">
+      <div class="metric-card">
+        <span class="metric-label">Drift Audit (C1-C6)</span>
+        <span class="metric-value">6 / 6 PASS</span>
+        <span class="metric-note">demo_seed/metrics_demo.json</span>
+      </div>
+      <div class="metric-card">
+        <span class="metric-label">Stop Hook Gate</span>
+        <span class="metric-value">exit 0</span>
+        <span class="metric-note">verify_cmd deterministic pass</span>
+      </div>
+      <div class="metric-card">
+        <span class="metric-label">Export Scanner</span>
+        <span class="metric-value">0 Findings</span>
+        <span class="metric-note">fail-closed sanitization</span>
+      </div>
+      <div class="metric-card">
+        <span class="metric-label">MCP E2E Parity</span>
+        <span class="metric-value">100%</span>
+        <span class="metric-note">stdio + ui://resource</span>
+      </div>
+    </section>
+
+    <div class="workspace-grid">
+      <section class="panel-box" aria-label="MCP Decision Hub UI">
+        <header class="hub-header">
+          <div class="header-left">
+            <h2 class="hub-title">Pending Decisions (<span id="pending-count">0</span>)</h2>
+            <button type="button" id="auto-resolved-pill" class="pill-badge" aria-pressed="false">
+              Auto-Resolved 0
+            </button>
+          </div>
+          <div class="header-actions">
+            <button type="button" id="reset-demo-btn" class="btn btn-compact">Reset Demo</button>
+          </div>
+        </header>
+
+        <div class="filter-bar" role="group" aria-label="Status Filter">
+          <button type="button" class="filter-btn" data-filter="all" aria-pressed="true">All</button>
+          <button type="button" class="filter-btn" data-filter="pending" aria-pressed="false">Pending</button>
+          <button type="button" class="filter-btn" data-filter="auto_resolved" aria-pressed="false">Auto-Resolved</button>
+          <button type="button" class="filter-btn" data-filter="resolved" aria-pressed="false">Resolved &amp; Dismissed</button>
+        </div>
+
+        <div id="status-live" class="status-live" role="status" aria-live="polite" hidden></div>
+
+        <div id="pending-container" class="decision-list"></div>
+
+        <details class="archive-strip" id="archive-strip" open>
+          <summary class="card-summary" id="archive-summary">
+            <svg class="card-chevron" aria-hidden="true" viewBox="0 0 16 16" fill="none">
+              <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span id="archive-summary-label">Auto-Resolved 0 · Completed 0</span>
+          </summary>
+          <div class="archive-body" id="archive-container"></div>
+        </details>
+      </section>
+
+      <aside class="panel-box" aria-label="MCP JSON-RPC Trace">
+        <div class="trace-header">
+          <h2 class="trace-title">MCP JSON-RPC Trace</h2>
+          <button type="button" id="clear-trace-btn" class="btn btn-compact btn-secondary">Clear Log</button>
+        </div>
+        <p class="hero-sub">Every UI action emits the exact <code>tools/call</code> payload sent by <code>src/app.ts</code> to <code>src/server.mjs</code>.</p>
+        <div id="trace-list" class="trace-list"></div>
+      </aside>
+    </div>
+
+    <footer class="footer-meta">
+      <span>Mode: DEMO_SEED_SYNTHETIC (Zero PII, Zero External Network Calls)</span>
+      <span>Agent Harness Kit v0.1.0</span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const INITIAL_STATE = {
+        pending: [
+          {
+            id: "DEC-001",
+            title: "[CORE] Enable deterministic verify_cmd gate on Stop hook",
+            domain: "CORE",
+            summary: "Block premature turn exit until all goal items pass their deterministic verify_cmd exit-0 check outside the file lock.",
+            options: [
+              { key: "A", label: "Option A: Enforce strict verify_cmd gate" },
+              { key: "B", label: "Option B: Warn only" }
+            ],
+            linked_task_id: "TASK-101",
+            linked_session_ids: ["11111111-1111-4111-8111-111111111111"],
+            status: "pending",
+            created_at: "2026-12-14T10:00:00Z"
+          },
+          {
+            id: "DEC-002",
+            title: "[OPS] Archive stale demo seed snapshots",
+            domain: "OPS",
+            summary: "Rotate synthetic snapshots older than 30 days into archive storage while keeping active demo_seed fixtures intact.",
+            options: ["Archive now", "Keep for reference"],
+            linked_task_id: null,
+            linked_session_ids: [],
+            status: "pending",
+            created_at: "2026-12-14T10:05:00Z"
+          }
+        ],
+        auto_resolved: [
+          {
+            id: "DEC-003",
+            title: "[VERIFY] Confirm atomic state_io.py lock release",
+            domain: "CORE",
+            summary: "Verify fcntl.flock + fsync + os.replace completes with zero contention under multi-process stress.",
+            status: "auto_resolved",
+            answer: "Auto-verified via state_io.py --self-test (exit 0)",
+            resolved_by_session: "agent-verifier",
+            resolved_at: "2026-12-14T09:50:00Z"
+          }
+        ],
+        resolved: [
+          {
+            id: "DEC-004",
+            title: "[EXPORT] Enable fail-closed PII scanner on public bundle",
+            domain: "SEC",
+            summary: "Abort export with exit code 1 and zero partial output on any single regex or denylist match.",
+            status: "resolved",
+            answer: "Enforce fail-closed abort",
+            resolved_at: "2026-12-14T09:30:00Z"
+          }
+        ],
+        dismissed: []
+      };
+
+      let state = cloneState(INITIAL_STATE);
+      let currentFilter = "all";
+      let traceSeq = 1;
+      const drafts = {};
+
+      function cloneState(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function setTheme(nextTheme) {
+        document.documentElement.setAttribute("data-theme", nextTheme);
+      }
+
+      function initTheme() {
+        const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        setTheme(prefersDark ? "dark" : "light");
+      }
+
+      function showStatus(msg, tone) {
+        const el = document.getElementById("status-live");
+        el.hidden = false;
+        el.dataset.tone = tone || "info";
+        el.textContent = msg;
+      }
+
+      function logTrace(toolName, args, result) {
+        const list = document.getElementById("trace-list");
+        const entry = document.createElement("div");
+        entry.className = "trace-entry";
+
+        const meta = document.createElement("div");
+        meta.className = "trace-meta";
+        meta.textContent = "#" + traceSeq + " tools/call -> " + toolName;
+        traceSeq += 1;
+
+        const reqPre = document.createElement("pre");
+        reqPre.className = "trace-pre";
+        reqPre.textContent = JSON.stringify({
+          jsonrpc: "2.0",
+          method: "tools/call",
+          params: { name: toolName, arguments: args }
+        }, null, 2);
+
+        const resPre = document.createElement("pre");
+        resPre.className = "trace-pre";
+        resPre.textContent = JSON.stringify(result, null, 2);
+
+        entry.appendChild(meta);
+        entry.appendChild(reqPre);
+        entry.appendChild(resPre);
+        list.prepend(entry);
+      }
+
+      function getOptionText(opt) {
+        if (typeof opt === "string") return opt;
+        return opt.label || opt.value || opt.key || "";
+      }
+
+      function getOptionKey(opt, idx) {
+        if (typeof opt === "object" && opt && opt.key) return opt.key;
+        return String.fromCharCode(65 + idx);
+      }
+
+      function getCounts() {
+        return {
+          pending: state.pending.length,
+          auto_resolved: state.auto_resolved.length,
+          resolved: state.resolved.length,
+          dismissed: state.dismissed.length
+        };
+      }
+
+      function render() {
+        const counts = getCounts();
+        document.getElementById("pending-count").textContent = String(counts.pending);
+        const autoPill = document.getElementById("auto-resolved-pill");
+        autoPill.textContent = "Auto-Resolved " + counts.auto_resolved;
+        autoPill.setAttribute("aria-pressed", String(currentFilter === "auto_resolved"));
+
+        document.querySelectorAll(".filter-btn").forEach((btn) => {
+          btn.setAttribute("aria-pressed", String(btn.dataset.filter === currentFilter));
+        });
+
+        const pendingContainer = document.getElementById("pending-container");
+        pendingContainer.innerHTML = "";
+
+        const showPending = currentFilter === "all" || currentFilter === "pending";
+        if (showPending) {
+          if (state.pending.length === 0) {
+            const empty = document.createElement("div");
+            empty.className = "empty-state";
+            empty.textContent = "All pending decisions are resolved. Reopen an archived item or click Reset Demo.";
+            pendingContainer.appendChild(empty);
+          } else {
+            state.pending.forEach((item) => {
+              pendingContainer.appendChild(renderPendingCard(item));
+            });
+          }
+        }
+
+        const archiveContainer = document.getElementById("archive-container");
+        archiveContainer.innerHTML = "";
+        document.getElementById("archive-summary-label").textContent =
+          "Auto-Resolved " + counts.auto_resolved + " · Completed " + (counts.resolved + counts.dismissed);
+
+        const archiveItems = [];
+        if (currentFilter === "all" || currentFilter === "auto_resolved") {
+          state.auto_resolved.forEach((item) => archiveItems.push({ kind: "auto", item }));
+        }
+        if (currentFilter === "all" || currentFilter === "resolved") {
+          state.resolved.forEach((item) => archiveItems.push({ kind: "manual", item }));
+          state.dismissed.forEach((item) => archiveItems.push({ kind: "dismissed", item }));
+        }
+
+        if (archiveItems.length === 0) {
+          const emptyArc = document.createElement("div");
+          emptyArc.className = "empty-state";
+          emptyArc.textContent = "No items match the current filter.";
+          archiveContainer.appendChild(emptyArc);
+        } else {
+          archiveItems.forEach(({ kind, item }) => {
+            archiveContainer.appendChild(renderArchiveItem(kind, item));
+          });
+        }
+      }
+
+      function renderPendingCard(item) {
+        if (!drafts[item.id]) {
+          drafts[item.id] = { answer: "", closeLinked: (item.linked_session_ids || []).length > 0 };
+        }
+        const draft = drafts[item.id];
+
+        const details = document.createElement("details");
+        details.className = "decision-card";
+        details.open = true;
+
+        const summary = document.createElement("summary");
+        summary.className = "card-summary";
+        summary.innerHTML =
+          '<svg class="card-chevron" aria-hidden="true" viewBox="0 0 16 16" fill="none">' +
+          '<path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>' +
+          "</svg>";
+
+        const idBadge = document.createElement("span");
+        idBadge.className = "id-badge";
+        idBadge.textContent = item.id;
+
+        const domainBadge = document.createElement("span");
+        domainBadge.className = "domain-badge";
+        domainBadge.textContent = item.domain || "CORE";
+
+        const titleSpan = document.createElement("span");
+        titleSpan.className = "card-title-text";
+        titleSpan.textContent = item.title;
+
+        summary.appendChild(idBadge);
+        summary.appendChild(domainBadge);
+        summary.appendChild(titleSpan);
+        details.appendChild(summary);
+
+        const body = document.createElement("div");
+        body.className = "card-body";
+
+        const desc = document.createElement("p");
+        desc.className = "card-summary-text";
+        desc.textContent = item.summary || "";
+        body.appendChild(desc);
+
+        if (item.linked_task_id || (item.linked_session_ids && item.linked_session_ids.length > 0)) {
+          const metaRow = document.createElement("div");
+          metaRow.className = "meta-row";
+          if (item.linked_task_id) {
+            const chip = document.createElement("span");
+            chip.className = "mono-chip";
+            chip.textContent = "task: " + item.linked_task_id;
+            metaRow.appendChild(chip);
+          }
+          if (item.linked_session_ids && item.linked_session_ids.length > 0) {
+            const chip = document.createElement("span");
+            chip.className = "mono-chip";
+            chip.textContent = "sessions: " + item.linked_session_ids.length;
+            metaRow.appendChild(chip);
+          }
+          body.appendChild(metaRow);
+        }
+
+        const optGroup = document.createElement("div");
+        optGroup.className = "options-group";
+        (item.options || []).forEach((opt, idx) => {
+          const label = getOptionText(opt);
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "option-btn";
+          btn.setAttribute("aria-pressed", String(draft.answer === label));
+
+          const keySpan = document.createElement("span");
+          keySpan.className = "option-key";
+          keySpan.textContent = getOptionKey(opt, idx);
+
+          const txtSpan = document.createElement("span");
+          txtSpan.textContent = label;
+
+          btn.appendChild(keySpan);
+          btn.appendChild(txtSpan);
+          btn.addEventListener("click", () => {
+            draft.answer = label;
+            render();
+          });
+          optGroup.appendChild(btn);
+        });
+        body.appendChild(optGroup);
+
+        const fieldGroup = document.createElement("div");
+        fieldGroup.className = "field-group";
+        const fieldLabel = document.createElement("label");
+        fieldLabel.className = "field-label";
+        fieldLabel.textContent = "Decision Answer";
+        const input = document.createElement("input");
+        input.type = "text";
+        input.className = "answer-input";
+        input.placeholder = "Select an option above or enter a custom decision...";
+        input.value = draft.answer;
+        input.addEventListener("input", (e) => {
+          draft.answer = e.target.value;
+        });
+        fieldGroup.appendChild(fieldLabel);
+        fieldGroup.appendChild(input);
+        body.appendChild(fieldGroup);
+
+        if (item.linked_session_ids && item.linked_session_ids.length > 0) {
+          const checkRow = document.createElement("div");
+          checkRow.className = "checkbox-row";
+          const cb = document.createElement("input");
+          cb.type = "checkbox";
+          cb.id = "close-" + item.id;
+          cb.checked = draft.closeLinked;
+          cb.addEventListener("change", (e) => {
+            draft.closeLinked = e.target.checked;
+          });
+          const lbl = document.createElement("label");
+          lbl.htmlFor = cb.id;
+          lbl.textContent = "Close linked session (" + item.linked_session_ids[0].slice(0, 8) + "...)";
+          checkRow.appendChild(cb);
+          checkRow.appendChild(lbl);
+          body.appendChild(checkRow);
+        }
+
+        const actionRow = document.createElement("div");
+        actionRow.className = "action-row";
+
+        const resolveBtn = document.createElement("button");
+        resolveBtn.type = "button";
+        resolveBtn.className = "btn btn-primary";
+        resolveBtn.textContent = "Resolve Decision";
+        resolveBtn.addEventListener("click", () => handleResolve(item.id));
+
+        const dismissBtn = document.createElement("button");
+        dismissBtn.type = "button";
+        dismissBtn.className = "btn btn-secondary";
+        dismissBtn.textContent = "Dismiss";
+        dismissBtn.addEventListener("click", () => handleDismiss(item.id));
+
+        actionRow.appendChild(resolveBtn);
+        actionRow.appendChild(dismissBtn);
+        body.appendChild(actionRow);
+
+        details.appendChild(body);
+        return details;
+      }
+
+      function renderArchiveItem(kind, item) {
+        const div = document.createElement("div");
+        div.className = "archive-item";
+
+        const head = document.createElement("div");
+        head.className = "archive-item-head";
+
+        const idBadge = document.createElement("span");
+        idBadge.className = "id-badge";
+        idBadge.textContent = item.id;
+
+        const pill = document.createElement("span");
+        pill.className = "status-pill " + kind;
+        pill.textContent = kind === "auto" ? "AUTO-RESOLVED" : kind === "manual" ? "RESOLVED" : "DISMISSED";
+
+        const title = document.createElement("span");
+        title.textContent = item.title;
+
+        const reopenBtn = document.createElement("button");
+        reopenBtn.type = "button";
+        reopenBtn.className = "btn btn-compact btn-ghost";
+        reopenBtn.textContent = "Reopen";
+        reopenBtn.addEventListener("click", () => handleReopen(item.id));
+
+        head.appendChild(idBadge);
+        head.appendChild(pill);
+        head.appendChild(title);
+        head.appendChild(reopenBtn);
+        div.appendChild(head);
+
+        const detail = document.createElement("div");
+        detail.className = "archive-detail";
+        detail.textContent = item.answer
+          ? "Answer: " + item.answer
+          : item.dismiss_reason
+          ? "Reason: " + item.dismiss_reason
+          : "Completed";
+        div.appendChild(detail);
+
+        return div;
+      }
+
+      function handleResolve(id) {
+        const draft = drafts[id] || { answer: "", closeLinked: false };
+        const answer = (draft.answer || "").trim();
+        if (!answer) {
+          showStatus("Please select an option or enter a decision answer for " + id + ".", "error");
+          return;
+        }
+        const idx = state.pending.findIndex((x) => x.id === id);
+        if (idx === -1) return;
+        const [item] = state.pending.splice(idx, 1);
+        item.status = "resolved";
+        item.answer = answer;
+        item.resolved_at = new Date().toISOString();
+        state.resolved.unshift(item);
+
+        const payload = { id, answer, close_linked_sessions: Boolean(draft.closeLinked) };
+        logTrace("decision_resolve", payload, {
+          ok: true,
+          resolved_id: id,
+          counts: getCounts(),
+          closed_sessions: draft.closeLinked ? (item.linked_session_ids || []) : []
+        });
+        showStatus("Resolved " + id + ": " + answer, "success");
+        render();
+      }
+
+      function handleDismiss(id) {
+        const idx = state.pending.findIndex((x) => x.id === id);
+        if (idx === -1) return;
+        const [item] = state.pending.splice(idx, 1);
+        item.status = "dismissed";
+        item.dismiss_reason = "Deferred in interactive demo";
+        state.dismissed.unshift(item);
+
+        logTrace("decision_dismiss", { id, reason: item.dismiss_reason }, {
+          ok: true,
+          dismissed_id: id,
+          counts: getCounts()
+        });
+        showStatus("Dismissed " + id + ".", "info");
+        render();
+      }
+
+      function handleReopen(id) {
+        let found = null;
+        ["auto_resolved", "resolved", "dismissed"].forEach((bucket) => {
+          const idx = state[bucket].findIndex((x) => x.id === id);
+          if (idx !== -1) {
+            found = state[bucket].splice(idx, 1)[0];
+          }
+        });
+        if (!found) return;
+        found.status = "pending";
+        delete found.answer;
+        delete found.dismiss_reason;
+        state.pending.unshift(found);
+
+        logTrace("decision_reopen", { id }, {
+          ok: true,
+          reopened_id: id,
+          counts: getCounts()
+        });
+        showStatus("Reopened " + id + " to pending queue.", "info");
+        render();
+      }
+
+      function handleFilter(nextFilter) {
+        currentFilter = nextFilter;
+        logTrace("decision_list", { status: currentFilter }, {
+          ok: true,
+          counts: getCounts()
+        });
+        render();
+      }
+
+      document.querySelectorAll(".filter-btn").forEach((btn) => {
+        btn.addEventListener("click", () => handleFilter(btn.dataset.filter));
+      });
+
+      document.getElementById("auto-resolved-pill").addEventListener("click", () => {
+        handleFilter(currentFilter === "auto_resolved" ? "all" : "auto_resolved");
+      });
+
+      document.getElementById("reset-demo-btn").addEventListener("click", () => {
+        state = cloneState(INITIAL_STATE);
+        Object.keys(drafts).forEach((k) => delete drafts[k]);
+        currentFilter = "all";
+        logTrace("decision_list", { status: "all", reset: true }, {
+          ok: true,
+          counts: getCounts()
+        });
+        showStatus("Demo state reset to synthetic seed.", "info");
+        render();
+      });
+
+      document.getElementById("clear-trace-btn").addEventListener("click", () => {
+        document.getElementById("trace-list").innerHTML = "";
+        traceSeq = 1;
+      });
+
+      document.getElementById("theme-toggle-btn").addEventListener("click", () => {
+        const cur = document.documentElement.getAttribute("data-theme");
+        setTheme(cur === "dark" ? "light" : "dark");
+      });
+
+      initTheme();
+      logTrace("decision_list", { status: "all" }, { ok: true, counts: getCounts() });
+      render();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "mode": "DEMO_SEED_SYNTHETIC",
+  "updated_at": "2026-12-05T09:00:00+09:00",
+  "agents": [
+    {
+      "id": "agent-orchestrator",
+      "role": "Harness Orchestrator",
+      "status": "idle",
+      "model_tier": "Tier-1 Planner"
+    },
+    {
+      "id": "agent-verifier",
+      "role": "Deterministic QA Gate",
+      "status": "running",
+      "model_tier": "Tier-2 Fast Worker"
+    },
+    {
+      "id": "agent-exporter",
+      "role": "Public Bundle Sanitizer",
+      "status": "idle",
+      "model_tier": "Tier-2 Fast Worker"
+    }
+  ],
+  "compact_info": {
+    "compact_count": 1,
+    "pre_compact_tokens": 138400,
+    "compacted_summary_tokens": 21200,
+    "last_compact_at": "2026-12-05T08:45:00+09:00"
+  },
+  "tasks": [
+    {
+      "id": "DEMO-TASK-01",
+      "title": "Atomic JSON State I/O Concurrency Verification",
+      "status": "completed",
+      "owner": "agent-verifier",
+      "verify_cmd": "python3 ${GEMSOON_ROOT}/office/state_io.py --self-test",
+      "artifact_path": "src/office/state_io.py"
+    },
+    {
+      "id": "DEMO-TASK-02",
+      "title": "Stop Hook Goal Completion Loop Regression Check",
+      "status": "completed",
+      "owner": "agent-verifier",
+      "verify_cmd": "python3 ${GEMSOON_ROOT}/apps/goal_loop_hook.py --self-test",
+      "artifact_path": "src/apps/goal_loop_hook.py"
+    },
+    {
+      "id": "DEMO-TASK-03",
+      "title": "SSOT Rubric Ledger Projection Sync Verification",
+      "status": "completed",
+      "owner": "agent-orchestrator",
+      "verify_cmd": "python3 ${GEMSOON_ROOT}/apps/rubric_ledger.py --verify",
+      "artifact_path": "src/apps/rubric_ledger.py"
+    },
+    {
+      "id": "DEMO-TASK-04",
+      "title": "Fail-Closed Public Portfolio Export Dry-Run",
+      "status": "in_progress",
+      "owner": "agent-exporter",
+      "verify_cmd": "python3 ${GEMSOON_ROOT}/apps/public_export.py --self-test",
+      "artifact_path": "docs/ARCHITECTURE.md"
+    }
+  ]
+}
