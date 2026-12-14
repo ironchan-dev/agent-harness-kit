@@ -1,0 +1,19 @@
+{
+  "name": "gemsoon-decision-app",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Inline chat & pane MCP App for Gemsoon Decision Hub (TASK-031 Phase 2)",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node test_mcp.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/ext-apps": "^1.7.5",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}
