@@ -24,9 +24,7 @@ const APP_URI = "ui://decisions/app.html";
 const DEFAULT_HTML_PATH = path.join(APP_ROOT, "dist", "app.html");
 const PARENT_HUB_SCRIPT = path.resolve(APP_ROOT, "..", "decision_hub.py");
 const MOCK_HUB_SCRIPT = path.join(APP_ROOT, "mock_decision_hub.py");
-const DEFAULT_PYTHON_BIN = fsSync.existsSync("/usr/bin/python3")
-  ? "/usr/bin/python3"
-  : "python3";
+const DEFAULT_PYTHON_BIN = "python3";
 
 function getHtmlPath() {
   return process.env.DECISION_APP_HTML || DEFAULT_HTML_PATH;
@@ -42,7 +40,7 @@ function getHubScript() {
 }
 
 function getPythonBin() {
-  return process.env.GEMSOON_PYTHON_BIN || DEFAULT_PYTHON_BIN;
+  return process.env.GEMSOON_PYTHON_BIN || process.env.PYTHON_BIN || DEFAULT_PYTHON_BIN;
 }
 
 function parseJsonOutput(stdout, stderr) {

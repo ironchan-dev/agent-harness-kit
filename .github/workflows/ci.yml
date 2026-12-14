@@ -25,15 +25,11 @@ jobs:
           cache: "npm"
           cache-dependency-path: mcp-decision-app/package-lock.json
 
-      - name: Run Python harness self-tests
-        run: bash scripts/verify_all.sh
-
-      - name: Install, build, and test MCP Decision App
+      - name: Install and build MCP Decision App
         working-directory: mcp-decision-app
         run: |
           npm ci
           npm run build
-          npm test
 
-      - name: Run full harness + MCP parity verification
-        run: bash scripts/verify_all.sh
+      - name: Run full verification suite (Python harness + MCP stdio E2E)
+        run: ./scripts/verify_all.sh

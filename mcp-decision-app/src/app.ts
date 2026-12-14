@@ -562,7 +562,6 @@ function attachPendingCardListeners(): void {
         if (input) {
           input.value = answerVal;
           input.removeAttribute("aria-invalid");
-      input.removeAttribute("aria-describedby");
           input.removeAttribute("aria-describedby");
         }
         const errEl = card.querySelector<HTMLElement>(

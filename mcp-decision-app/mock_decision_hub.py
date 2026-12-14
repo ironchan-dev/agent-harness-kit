@@ -243,6 +243,11 @@ def _run_self_test() -> int:
             assert d1 is not None and d1["status"] == "resolved_manual"
             rc_dis = main(["--dismiss", "--id", "DEC-002", "--reason", "Later", "--resolved-by", "self_test", "--json"])
             assert rc_dis == 0
+            rc_reo = main(["--reopen", "--id", "DEC-002", "--json"])
+            assert rc_reo == 0
+            data_after = json.loads(dec_file.read_text(encoding="utf-8"))
+            d2 = _find_item(data_after, "DEC-002")
+            assert d2 is not None and d2["status"] == "pending"
             rc_err = main(["--resolve", "--id", "DEC-999", "--answer", "Missing", "--json"])
             assert rc_err == 1
         finally:

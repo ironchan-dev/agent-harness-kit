@@ -1,47 +1,53 @@
 # Agent Harness Kit: Deterministic Verification Hooks & Interactive MCP Decision App
 
+[English](README.md) | [한국어](README.ko.md)
+
 [![CI](https://github.com/ironchan-dev/agent-harness-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/ironchan-dev/agent-harness-kit/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/ironchan-dev/agent-harness-kit)](https://github.com/ironchan-dev/agent-harness-kit/releases)
-[![Live Demo](https://img.shields.io/badge/demo-GitHub%20Pages-0284c7)](https://ironchan-dev.github.io/agent-harness-kit/)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-0284c7)](https://ironchan-dev.github.io/agent-harness-kit/)
 
-A lightweight, zero-dependency Python agent harness paired with an interactive MCP App (`@modelcontextprotocol/sdk` + `@modelcontextprotocol/ext-apps`) for human-in-the-loop decision routing, multi-process atomic state I/O, and deterministic stop-hook verification.
+## Why This Exists
 
-Live Interactive Demo: https://ironchan-dev.github.io/agent-harness-kit/
+Autonomous coding agents fail in three predictable ways in real workflows: premature turn exit before tests actually pass, JSON state corruption when parallel subagents write concurrently, and human-in-the-loop approval bottlenecks buried in long chat logs.
+
+1. Problem: Agents claim completion without running deterministic checks, or overwrite shared state files during concurrent runs.
+2. Mechanism: A zero-dependency Python lifecycle harness (`fcntl.flock` + `fsync` + `os.replace` atomic state, externalized `verify_cmd` Stop-hook gate, SSOT rule isolation) paired with an interactive MCP Decision Hub app.
+3. Verified Proof: 300/300 concurrent thread + process atomic writes with 0 lost updates, 0 external Python dependencies, 336 KiB CSP-safe single-file MCP UI validated with `vm.Script`, and full stdio E2E parity tested from `/tmp`.
 
 ## Architecture
 
 ```mermaid
-flowchart LR
-    Agent["Agent Turn / Subagent"] -->|"Pre/Stop Lifecycle"| Hook["goal_loop_hook.py (Deterministic verify_cmd Gate)"]
-    Hook -->|"fcntl.flock + fsync mkstemp + os.replace"| State["state_io.py (Atomic JSON State)"]
+flowchart TD
+    Agent["Agent Turn / Subagent"] -->|"Stop Lifecycle"| Hook["goal_loop_hook.py (Deterministic verify_cmd Gate)"]
+    Hook -->|"flock + fsync + os.replace"| State["state_io.py (Atomic JSON State)"]
     Hook -->|"Query active rules"| Rules["rubric_ledger.py (SSOT + local_only Isolation)"]
-    MCP["mcp-decision-app (MCP Server + Inline HTML UI)"] -->|"CLI JSON Contract"| Backend["mock_decision_hub.py (Synthetic State Backend)"]
-    MCP -->|"tools/call & ui:// Resource"| Host["MCP Host / IDE Client"]
+    MCP["mcp-decision-app (MCP Server + Inline HTML UI)"] -->|"CLI JSON Contract"| Backend["mock_decision_hub.py (Synthetic or Custom Backend)"]
+    MCP -->|"tools/call & ui:// Resource"| Host["MCP Host (Claude / Cursor / Antigravity)"]
 ```
 
 ## Components
 
-| Component | Path | Purpose |
+| Component | Path | Verified Behavior |
 |---|---|---|
-| Atomic State I/O | [`src/office/state_io.py`](src/office/state_io.py) | Multi-thread & multi-process safe JSON I/O (`threading.Lock` + `fcntl.flock` + `fsync` + `os.replace`). |
-| Deterministic Stop Hook | [`src/apps/goal_loop_hook.py`](src/apps/goal_loop_hook.py) | Blocks premature turn termination until each goal item passes its deterministic `verify_cmd` exit-0 gate, with session scoping and deduplication. |
-| SSOT Rule Engine | [`src/apps/rubric_ledger.py`](src/apps/rubric_ledger.py) | Structured rule ledger with `security_level` (`normal` vs `local_only`) isolation, cross-domain tag slicing, and drift detection. |
-| Interactive MCP Decision App | [`mcp-decision-app/`](mcp-decision-app/) | Full MCP server (`src/server.mjs`), bundled single-file UI (`dist/app.html`), synthetic backend (`mock_decision_hub.py`), and end-to-end stdio integration tests (`test_mcp.mjs`). |
+| Atomic State I/O | [`src/office/state_io.py`](src/office/state_io.py) | Serializes intra-process threads (`threading.Lock`) and multi-process writers (`fcntl.flock` + `fsync` + `os.replace`). Tested at 300/300 concurrent increments. |
+| Deterministic Stop Hook | [`src/apps/goal_loop_hook.py`](src/apps/goal_loop_hook.py) | Runs each item's `verify_cmd` outside the file lock under a cumulative timeout budget, enforces `owner_conversation_id` scoping, and blocks exit until passing. |
+| SSOT Rule Engine | [`src/apps/rubric_ledger.py`](src/apps/rubric_ledger.py) | Separates `normal` vs `local_only` rules, slices by domain/tag, and detects projection drift. |
+| Interactive MCP Decision App | [`mcp-decision-app/`](mcp-decision-app/) | Stdio MCP server (`src/server.mjs`), single-file UI (`dist/app.html`), synthetic backend (`mock_decision_hub.py`), and E2E suite (`test_mcp.mjs`). |
 
 ## Documentation & Demo Seeds
 
 | Resource | Path | Purpose |
 |---|---|---|
-| Architecture Deep Dive | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Lifecycle hook layers, atomic state I/O, failure modes, and trade-offs. |
+| Live Web Demo | [GitHub Pages](https://ironchan-dev.github.io/agent-harness-kit/) | Zero-setup interactive Decision Hub UI with live `tools/call` JSON-RPC trace. |
+| Architecture Deep Dive | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Public kit scope vs reference patterns, concurrency model, and trade-offs. |
 | Demo & Verification Plan | [`docs/DEMO_PLAN.md`](docs/DEMO_PLAN.md) | Reproducible test guide and synthetic seed overview. |
-| Interactive Web Demo | [`docs/index.html`](docs/index.html) | Browser-based MCP Decision Hub & JSON-RPC trace simulator. |
 | Synthetic Seeds | [`demo_seed/`](demo_seed/) | Zero-PII synthetic snapshots (`tasks_demo.json`, `metrics_demo.json`, `resume_atoms_demo.json`). |
 
 ## Quickstart & Verification
 
-### 1. Connect to MCP Clients (Grok Build / Claude / Cursor / Antigravity)
+### 1. Connect to MCP Clients (Claude Desktop / Claude Code / Cursor / Antigravity)
 
-Add the stdio MCP server to your client's MCP configuration (`mcpServers`):
+Add the stdio MCP server to your client's `mcpServers` configuration:
 
 ```json
 {
@@ -54,28 +60,26 @@ Add the stdio MCP server to your client's MCP configuration (`mcpServers`):
 }
 ```
 
-When `decision_hub.py` is not present in the parent directory, `src/server.mjs` automatically falls back to `mcp-decision-app/mock_decision_hub.py` using 100% synthetic local state.
+By default, `src/server.mjs` uses `mcp-decision-app/mock_decision_hub.py` with 100% synthetic local state. To plug in your own backend implementing the CLI JSON contract, set `GEMSOON_DECISION_HUB_SCRIPT=/path/to/your_hub.py`.
 
-### 2. Run Python Harness Self-Tests (Stdlib Only)
+### 2. Run Full Verification Suite
 
-```bash
-bash scripts/verify_all.sh
-```
-
-### 3. Run MCP App End-to-End Integration Tests
-
-Requires Node.js >= 20 and Python 3.9+:
+Requires Python 3.9+ and Node.js 20+:
 
 ```bash
 cd mcp-decision-app
 npm ci
-npm test
+npm run build
+cd ..
+./scripts/verify_all.sh
 ```
 
-What `npm test` verifies:
-1. Single-file HTML/CSP integrity & `vm.Script` syntax check on `dist/app.html`.
-2. MCP `initialize`, `resources/list`, `resources/read` (`text/html;profile=mcp-app`), and `tools/list` metadata/visibility checks.
-3. End-to-end `tools/call` parity (`decision_cards`, `open_decision_hub`, `decision_list`, `decision_resolve`, `decision_dismiss`, and error handling) against `mock_decision_hub.py` in an isolated temporary workspace.
+What `./scripts/verify_all.sh` verifies (5/5):
+1. `state_io.py --self-test`: 200 thread increments + 100 spawned process increments (300/300 final count).
+2. `goal_loop_hook.py --self-test`: `verify_cmd` exit-0 gating, session scoping, and dedup replay.
+3. `rubric_ledger.py --self-test`: `local_only` isolation, cross-domain tag slicing, and drift guard.
+4. `mock_decision_hub.py --self-test`: scan, resolve, dismiss, reopen, and error handling.
+5. `node test_mcp.mjs`: CSP/HTML/`vm.Script` check on `dist/app.html`, `initialize`, `resources/read` (`text/html;profile=mcp-app`), `tools/list`, and E2E `tools/call` disk parity spawned from `/tmp`.
 
 ## License
 

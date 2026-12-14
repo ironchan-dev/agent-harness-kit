@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Inline chat & pane MCP App for Gemsoon Decision Hub (TASK-031 Phase 2)",
+  "description": "Inline chat and pane MCP App for Decision Hub",
   "scripts": {
     "build": "node build.mjs",
     "test": "node test_mcp.mjs"

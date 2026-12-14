@@ -216,7 +216,7 @@ async function runMcpIntegrationTests() {
 
     // Spawn from /tmp to prove cwd-independence!
     const transport = new StdioClientTransport({
-      command: "/usr/local/bin/node",
+      command: process.execPath,
       args: [SERVER_PATH],
       cwd: "/tmp",
       env: fixture.env,
@@ -391,6 +391,26 @@ async function runMcpIntegrationTests() {
     assert.equal(diskDec2.dismiss_reason, "다음 주 재검토");
     assert.equal(diskDec2.resolved_by_session, "mcp_app");
 
+    // 8b. tools/call decision_reopen on DEC-002 -> verify pending count & disk parity
+    const reopenRes = await client.callTool({
+      name: "decision_reopen",
+      arguments: {
+        id: "DEC-002",
+      },
+    });
+    assert.ok(!reopenRes.isError, "decision_reopen must succeed");
+    assert.equal(reopenRes.structuredContent?.counts?.pending, 1);
+    assert.equal(reopenRes.structuredContent?.counts?.dismissed, 0);
+
+    const diskDecisionsAfterReopen = JSON.parse(
+      await fs.readFile(fixture.decisionsPath, "utf-8"),
+    );
+    const reopenedDec2 = diskDecisionsAfterReopen.decisions.find(
+      (d) => d.id === "DEC-002",
+    );
+    assert.equal(reopenedDec2.status, "pending");
+    assert.equal(reopenedDec2.dismiss_reason, null);
+
     const mdAfter = await fs.readFile(fixture.morningPath, "utf-8");
     assert.ok(
       mdAfter.includes("A안: 권장안 채택") && mdAfter.includes("DEC-001"),
@@ -409,7 +429,7 @@ async function runMcpIntegrationTests() {
     assert.equal(missingRes.isError, true, "Missing ID must return isError=true");
 
     console.log(
-      "PASS tools/call (decision_cards, open_decision_hub, decision_list, decision_resolve, decision_dismiss, error-case) + 100% disk parity",
+      "PASS tools/call (decision_cards, open_decision_hub, decision_list, decision_resolve, decision_dismiss, decision_reopen, error-case) + 100% disk parity",
     );
   } finally {
     try {

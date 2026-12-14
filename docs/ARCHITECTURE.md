@@ -2,6 +2,17 @@
 
 This document describes the sanitized public architecture of the Agent Harness Kit. It focuses on deterministic lifecycle gates, multi-process atomic state I/O, SSOT policy isolation, and fail-closed public export.
 
+## 0. Public Kit Scope vs Reference Full-System Patterns
+
+| Layer | Status in This Repository | Location |
+|---|---|---|
+| Atomic State I/O (`fcntl.flock` + `fsync` + `os.replace`) | Included and tested | `src/office/state_io.py` |
+| Deterministic Stop Hook (`verify_cmd` Gate) | Included and tested | `src/apps/goal_loop_hook.py` |
+| SSOT Rule Ledger (`local_only` Isolation) | Included and tested | `src/apps/rubric_ledger.py` |
+| Interactive MCP Decision Hub + Mock Backend | Included and tested | `mcp-decision-app/` |
+| PreInvocation & PreToolUse Guards | Reference pattern (private host runtime) | Documented in Section 1 & 2.2 |
+| Fail-Closed Public Export Scanner | Reference pattern (private release pipeline) | Documented in Section 1 & 3 |
+
 ## 1. End-to-End System Flowchart
 
 ```mermaid
